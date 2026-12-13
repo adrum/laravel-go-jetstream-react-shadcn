@@ -1,4 +1,4 @@
-# Laravel for Go + Jetstream React (Mantine) Starter Kit
+# Laravel for Go + Jetstream React (shadcn/ui) Starter Kit
 
 ## Introduction
 
@@ -6,14 +6,14 @@ A React starter kit based on Laravel Jetstream for [Laravel for Go](https://lara
 
 Inertia allows you to build modern, single-page React applications using classic server-side routing and handlers. This lets you enjoy the frontend power of React combined with the backend productivity of Laravel for Go and lightning-fast Vite compilation.
 
-This starter kit is a port of the [Laravel Jetstream React (Mantine) Starter Kit](https://github.com/adrum/laravel-jetstream-react-mantine) and utilizes React 19, TypeScript, Tailwind, and the [Mantine](https://mantine.dev) component library. Laravel for Go has no Jetstream, Fortify, or Sanctum, so everything they provide lives in the kit's own code: login, registration, password reset, email verification, password confirmation, two-factor authentication, passkeys, teams with roles and email invitations, API tokens with abilities, browser sessions, account deletion, profile photos, and terms of service and privacy policy pages.
+This starter kit is a port of the [Laravel Jetstream React (shadcn/ui) Starter Kit](https://github.com/adrum/laravel-jetstream-react-shadcn) and utilizes React 19, TypeScript, Tailwind, and [shadcn/ui](https://ui.shadcn.com) components. Laravel for Go has no Jetstream, Fortify, or Sanctum, so everything they provide lives in the kit's own code: login, registration, password reset, email verification, password confirmation, two-factor authentication, passkeys, teams with roles and email invitations, API tokens with abilities, browser sessions, account deletion, profile photos, and terms of service and privacy policy pages.
 
 ## Getting Started
 
 The Laravel installer's `--using` option only supports PHP starter kits, so clone this repository instead:
 
 ```bash
-git clone https://github.com/adrum/laravel-go-jetstream-react-mantine.git example-app
+git clone https://github.com/adrum/laravel-go-jetstream-react-shadcn.git example-app
 cd example-app
 rm -rf .git && git init
 
@@ -51,7 +51,7 @@ Check out my other Laravel starter kits:
 
 - [Laravel React (Mantine) Starter Kit](https://github.com/adrum/laravel-react-mantine-starter-kit): The official Laravel React starter kit, with [Mantine](https://mantine.dev) in place of shadcn/ui.
 - [Laravel Go + React (Mantine) Starter Kit](https://github.com/adrum/laravel-go-react-mantine-starter-kit): [Laravel for Go](https://laravel.com/go/docs) and Inertia with [Mantine](https://mantine.dev).
-- [Laravel Go + Jetstream React (shadcn/ui) Starter Kit](https://github.com/adrum/laravel-go-jetstream-react-shadcn): This kit's Go backend with [shadcn/ui](https://ui.shadcn.com).
+- [Laravel Go + Jetstream React (Mantine) Starter Kit](https://github.com/adrum/laravel-go-jetstream-react-mantine): This kit's Go backend with [Mantine](https://mantine.dev).
 - [Laravel Rust + React (Mantine) Starter Kit](https://github.com/adrum/laravel-rust-react-mantine-starter-kit): [Laravel for Rust](https://laravel.com/rust/docs) and Inertia with [Mantine](https://mantine.dev).
 - [Laravel Jetstream + React (TypeScript) Starter Kit](https://github.com/adrum/laravel-jetstream-react-typescript): Jetstream and Inertia with [HeadlessUI](https://headlessui.com), the closest match to what Jetstream generates.
 - [Laravel Jetstream + React (Mantine) Starter Kit](https://github.com/adrum/laravel-jetstream-react-mantine): Jetstream and Inertia with [Mantine](https://mantine.dev).
@@ -59,4 +59,4 @@ Check out my other Laravel starter kits:
 
 ## License
 
-The Laravel for Go + Jetstream React (Mantine) starter kit is open-sourced software licensed under the MIT license.
+The Laravel for Go + Jetstream React (shadcn/ui) starter kit is open-sourced software licensed under the MIT license.
