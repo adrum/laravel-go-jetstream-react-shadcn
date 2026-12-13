@@ -1,16 +1,16 @@
-import { destroy as destroyInvitation } from '@/routes/team-invitations';
-import {
-  destroy as destroyMember,
-  store as storeMember,
-  update as updateMember,
-} from '@/routes/team-members';
+import useRoute from '@/Hooks/useRoute';
 import useTypedPage from '@/Hooks/useTypedPage';
 import ActionMessage from '@/Components/ActionMessage';
 import ActionSection from '@/Components/ActionSection';
 import ConfirmationModal from '@/Components/ConfirmationModal';
+import DangerButton from '@/Components/DangerButton';
 import DialogModal from '@/Components/DialogModal';
 import FormSection from '@/Components/FormSection';
-import { Button, InputError, InputLabel, TextInput } from '@mantine/core';
+import InputError from '@/Components/InputError';
+import InputLabel from '@/Components/InputLabel';
+import PrimaryButton from '@/Components/PrimaryButton';
+import TextInput from '@/Components/TextInput';
+import SecondaryButton from '@/Components/SecondaryButton';
 import SectionBorder from '@/Components/SectionBorder';
 import {
   JetstreamTeamPermissions,
@@ -45,6 +45,7 @@ export default function TeamMemberManager({
   availableRoles,
   userPermissions,
 }: Props) {
+  const route = useRoute();
   const addTeamMemberForm = useForm({
     email: '',
     role: null as Nullable<string>,
@@ -62,7 +63,7 @@ export default function TeamMemberManager({
   const page = useTypedPage();
 
   function addTeamMember() {
-    addTeamMemberForm.submit(storeMember(team.id), {
+    addTeamMemberForm.post(route('team-members.store', [team]), {
       errorBag: 'addTeamMember',
       preserveScroll: true,
       onSuccess: () => addTeamMemberForm.reset(),
@@ -70,7 +71,7 @@ export default function TeamMemberManager({
   }
 
   function cancelTeamInvitation(invitation: TeamInvitation) {
-    router.delete(destroyInvitation.url(invitation.id), {
+    router.delete(route('team-invitations.destroy', [invitation]), {
       preserveScroll: true,
     });
   }
@@ -85,7 +86,7 @@ export default function TeamMemberManager({
     if (!managingRoleFor) {
       return;
     }
-    updateRoleForm.submit(updateMember([team.id, managingRoleFor.id]), {
+    updateRoleForm.put(route('team-members.update', [team, managingRoleFor]), {
       preserveScroll: true,
       onSuccess: () => setCurrentlyManagingRole(false),
     });
@@ -96,7 +97,9 @@ export default function TeamMemberManager({
   }
 
   function leaveTeam() {
-    leaveTeamForm.submit(destroyMember([team.id, page.props.auth.user!.id]));
+    leaveTeamForm.delete(
+      route('team-members.destroy', [team, page.props.auth.user!]),
+    );
   }
 
   function confirmTeamMemberRemoval(teamMember: User) {
@@ -107,8 +110,8 @@ export default function TeamMemberManager({
     if (!teamMemberBeingRemoved) {
       return;
     }
-    removeTeamMemberForm.submit(
-      destroyMember([team.id, teamMemberBeingRemoved.id]),
+    removeTeamMemberForm.delete(
+      route('team-members.destroy', [team, teamMemberBeingRemoved]),
       {
         errorBag: 'removeTeamMember',
         preserveScroll: true,
@@ -144,20 +147,19 @@ export default function TeamMemberManager({
                   Added.
                 </ActionMessage>
 
-                <Button
-                  type="submit"
+                <PrimaryButton
                   className={classNames({
                     'opacity-25': addTeamMemberForm.processing,
                   })}
                   disabled={addTeamMemberForm.processing}
                 >
                   Add
-                </Button>
+                </PrimaryButton>
               </>
             )}
           >
             <div className="col-span-6">
-              <div className="max-w-xl text-sm text-gray-600 dark:text-gray-400">
+              <div className="max-w-xl text-sm text-muted-foreground">
                 Please provide the email address of the person you would like to
                 add to this team.
               </div>
@@ -165,36 +167,39 @@ export default function TeamMemberManager({
 
             {/* <!-- Member Email --> */}
             <div className="col-span-6 sm:col-span-4">
+              <InputLabel htmlFor="email" value="Email" />
               <TextInput
                 id="email"
                 type="email"
-                label="Email"
-                error={addTeamMemberForm.errors.email}
                 className="mt-1 block w-full"
                 value={addTeamMemberForm.data.email}
                 onChange={(e) =>
                   addTeamMemberForm.setData('email', e.currentTarget.value)
                 }
               />
+              <InputError
+                message={addTeamMemberForm.errors.email}
+                className="mt-2"
+              />
             </div>
 
             {/* <!-- Role --> */}
             {availableRoles.length > 0 ? (
               <div className="col-span-6 lg:col-span-4">
-                <InputLabel htmlFor="roles">Role</InputLabel>
-                <InputError className="mt-2">
-                  {addTeamMemberForm.errors.role}
-                </InputError>
+                <InputLabel htmlFor="roles" value="Role" />
+                <InputError
+                  message={addTeamMemberForm.errors.role}
+                  className="mt-2"
+                />
 
-                <div className="relative z-0 mt-1 cursor-pointer rounded-lg border border-gray-200 dark:border-gray-700">
+                <div className="relative z-0 mt-1 cursor-pointer rounded-lg border border-border">
                   {availableRoles.map((role, i) => (
-                    <Button
+                    <button
                       type="button"
-                      unstyled
                       className={classNames(
                         'relative px-4 py-3 inline-flex w-full rounded-lg focus:z-10 focus:outline-hidden focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-600',
                         {
-                          'border-t border-gray-200 dark:border-gray-700 focus:border-none rounded-t-none':
+                          'border-t border-border focus:border-none rounded-t-none':
                             i > 0,
                           'rounded-b-none':
                             i != Object.keys(availableRoles).length - 1,
@@ -216,7 +221,7 @@ export default function TeamMemberManager({
                         <div className="flex items-center">
                           <div
                             className={classNames(
-                              'text-sm text-gray-600 dark:text-gray-400',
+                              'text-sm text-muted-foreground',
                               {
                                 'font-semibold':
                                   addTeamMemberForm.data.role == role.key,
@@ -242,11 +247,11 @@ export default function TeamMemberManager({
                         </div>
 
                         {/* <!-- Role Description --> */}
-                        <div className="mt-2 text-xs text-gray-600 dark:text-gray-400">
+                        <div className="mt-2 text-xs text-muted-foreground">
                           {role.description}
                         </div>
                       </div>
-                    </Button>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -275,22 +280,19 @@ export default function TeamMemberManager({
                   className="flex items-center justify-between"
                   key={invitation.id}
                 >
-                  <div className="text-gray-600 dark:text-gray-400">
+                  <div className="text-muted-foreground">
                     {invitation.email}
                   </div>
 
                   <div className="flex items-center">
                     {/* <!-- Cancel Team Invitation --> */}
                     {userPermissions.canRemoveTeamMembers ? (
-                      <Button
-                        variant="subtle"
-                        size="sm"
-                        color="red"
-                        className="ml-6"
+                      <button
+                        className="ml-6 cursor-pointer text-sm text-red-500 focus:outline-hidden"
                         onClick={() => cancelTeamInvitation(invitation)}
                       >
                         Cancel
-                      </Button>
+                      </button>
                     ) : null}
                   </div>
                 </div>
@@ -333,47 +335,36 @@ export default function TeamMemberManager({
                     {/* <!-- Manage Team Member Role --> */}
                     {userPermissions.canAddTeamMembers &&
                     availableRoles.length ? (
-                      <Button
-                        size="sm"
-                        color="gray"
-                        variant="subtle"
-                        className="ml-2"
+                      <button
+                        className="ml-2 text-sm text-muted-foreground underline"
                         onClick={() => manageRole(user)}
                       >
-                        <span className="underline">
-                          {displayableRole(user.membership.role)}
-                        </span>
-                      </Button>
+                        {displayableRole(user.membership.role)}
+                      </button>
                     ) : availableRoles.length ? (
-                      <div className="ml-2 text-sm text-gray-400">
+                      <div className="ml-2 text-sm text-muted-foreground">
                         {displayableRole(user.membership.role)}
                       </div>
                     ) : null}
 
                     {/* <!-- Leave Team --> */}
                     {page.props.auth.user?.id === user.id ? (
-                      <Button
-                        color="red"
-                        variant="subtle"
-                        size="sm"
-                        className="ml-6"
+                      <button
+                        className="ml-6 cursor-pointer text-sm text-red-500"
                         onClick={confirmLeavingTeam}
                       >
                         Leave
-                      </Button>
+                      </button>
                     ) : null}
 
                     {/* <!-- Remove Team Member --> */}
                     {userPermissions.canRemoveTeamMembers ? (
-                      <Button
-                        color="red"
-                        variant="subtle"
-                        size="sm"
-                        className="ml-2"
+                      <button
+                        className="ml-6 cursor-pointer text-sm text-red-500"
                         onClick={() => confirmTeamMemberRemoval(user)}
                       >
                         Remove
-                      </Button>
+                      </button>
                     ) : null}
                   </div>
                 </div>
@@ -385,22 +376,21 @@ export default function TeamMemberManager({
 
       {/* <!-- Role Management Modal --> */}
       <DialogModal
-        opened={currentlyManagingRole}
-        title={'Manage Role'}
+        isOpen={currentlyManagingRole}
         onClose={() => setCurrentlyManagingRole(false)}
+        title={'Manage Role'}
       >
-        <DialogModal.Content></DialogModal.Content>
+        <DialogModal.Content title={'Manage Role'}></DialogModal.Content>
         {managingRoleFor ? (
           <div>
-            <div className="relative z-0 mt-1 cursor-pointer rounded-lg border border-gray-200 dark:border-gray-700">
+            <div className="relative z-0 mt-1 cursor-pointer rounded-lg border border-border">
               {availableRoles.map((role, i) => (
-                <Button
-                  unstyled
+                <button
                   type="button"
                   className={classNames(
                     'relative px-4 py-3 inline-flex w-full rounded-lg focus:z-10 focus:outline-hidden focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-600',
                     {
-                      'border-t border-gray-200 dark:border-gray-700 focus:border-none rounded-t-none':
+                      'border-t border-border focus:border-none rounded-t-none':
                         i > 0,
                       'rounded-b-none':
                         i !== Object.keys(availableRoles).length - 1,
@@ -419,13 +409,10 @@ export default function TeamMemberManager({
                     {/* <!-- Role Name --> */}
                     <div className="flex items-center">
                       <div
-                        className={classNames(
-                          'text-sm text-gray-600 dark:text-gray-400',
-                          {
-                            'font-semibold':
-                              updateRoleForm.data.role === role.key,
-                          },
-                        )}
+                        className={classNames('text-sm text-muted-foreground', {
+                          'font-semibold':
+                            updateRoleForm.data.role === role.key,
+                        })}
                       >
                         {role.name}
                       </div>
@@ -445,24 +432,21 @@ export default function TeamMemberManager({
                     </div>
 
                     {/* <!-- Role Description --> */}
-                    <div className="mt-2 text-xs text-gray-600 dark:text-gray-400">
+                    <div className="mt-2 text-xs text-muted-foreground">
                       {role.description}
                     </div>
                   </div>
-                </Button>
+                </button>
               ))}
             </div>
           </div>
         ) : null}
         <DialogModal.Footer>
-          <Button
-            variant="outline"
-            onClick={() => setCurrentlyManagingRole(false)}
-          >
+          <SecondaryButton onClick={() => setCurrentlyManagingRole(false)}>
             Cancel
-          </Button>
+          </SecondaryButton>
 
-          <Button
+          <PrimaryButton
             onClick={updateRole}
             className={classNames('ml-2', {
               'opacity-25': updateRoleForm.processing,
@@ -470,28 +454,25 @@ export default function TeamMemberManager({
             disabled={updateRoleForm.processing}
           >
             Save
-          </Button>
+          </PrimaryButton>
         </DialogModal.Footer>
       </DialogModal>
 
       {/* <!-- Leave Team Confirmation Modal --> */}
       <ConfirmationModal
-        opened={confirmingLeavingTeam}
+        isOpen={confirmingLeavingTeam}
         onClose={() => setConfirmingLeavingTeam(false)}
+        title={'Leave Team'}
       >
         <ConfirmationModal.Content title={'Leave Team'}>
           Are you sure you would like to leave this team?
         </ConfirmationModal.Content>
         <ConfirmationModal.Footer>
-          <Button
-            variant="outline"
-            onClick={() => setConfirmingLeavingTeam(false)}
-          >
+          <SecondaryButton onClick={() => setConfirmingLeavingTeam(false)}>
             Cancel
-          </Button>
+          </SecondaryButton>
 
-          <Button
-            color="red"
+          <DangerButton
             onClick={leaveTeam}
             className={classNames('ml-2', {
               'opacity-25': leaveTeamForm.processing,
@@ -499,28 +480,25 @@ export default function TeamMemberManager({
             disabled={leaveTeamForm.processing}
           >
             Leave
-          </Button>
+          </DangerButton>
         </ConfirmationModal.Footer>
       </ConfirmationModal>
 
       {/* <!-- Remove Team Member Confirmation Modal --> */}
       <ConfirmationModal
-        opened={!!teamMemberBeingRemoved}
+        isOpen={!!teamMemberBeingRemoved}
         onClose={() => setTeamMemberBeingRemoved(null)}
+        title={'Remove Team Member'}
       >
         <ConfirmationModal.Content title={'Remove Team Member'}>
           Are you sure you would like to remove this person from the team?
         </ConfirmationModal.Content>
         <ConfirmationModal.Footer>
-          <Button
-            variant="outline"
-            onClick={() => setTeamMemberBeingRemoved(null)}
-          >
+          <SecondaryButton onClick={() => setTeamMemberBeingRemoved(null)}>
             Cancel
-          </Button>
+          </SecondaryButton>
 
-          <Button
-            color="red"
+          <DangerButton
             onClick={removeTeamMember}
             className={classNames('ml-2', {
               'opacity-25': removeTeamMemberForm.processing,
@@ -528,7 +506,7 @@ export default function TeamMemberManager({
             disabled={removeTeamMemberForm.processing}
           >
             Remove
-          </Button>
+          </DangerButton>
         </ConfirmationModal.Footer>
       </ConfirmationModal>
     </div>

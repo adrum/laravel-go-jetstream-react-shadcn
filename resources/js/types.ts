@@ -10,8 +10,8 @@ export interface Team {
   created_at: DateTime;
   updated_at: DateTime;
 }
-
 /* @end-chisel-teams */
+
 export interface User {
   id: number;
   name: string;
@@ -39,8 +39,8 @@ export interface Passkey {
   created_at_diff: Nullable<string>;
   last_used_at_diff: Nullable<string>;
 }
-
 /* @end-chisel-passkeys */
+
 export interface Auth {
   user: Nullable<
     User & {
@@ -81,6 +81,7 @@ export type InertiaSharedProps<T = {}> = T & {
     /* @end-chisel-email-verification */
   };
   auth: Auth;
+  errorBags: any;
   errors: any;
 };
 
@@ -105,8 +106,8 @@ export interface ApiToken {
   created_at: DateTime;
   updated_at: DateTime;
 }
-
 /* @end-chisel-api */
+
 /* @chisel-teams */
 export interface JetstreamTeamPermissions {
   canAddTeamMembers: boolean;

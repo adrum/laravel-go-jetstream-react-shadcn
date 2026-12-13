@@ -1,12 +1,12 @@
-import { Modal, ModalProps } from '@mantine/core';
 import React, { PropsWithChildren } from 'react';
+import Modal, { ModalProps } from '@/Components/Modal';
 
 ConfirmationModal.Content = function ConfirmationModalContent({
   title,
   children,
 }: PropsWithChildren<{ title: string }>) {
   return (
-    <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4 dark:bg-gray-800">
+    <div className="bg-card px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
       <div className="sm:flex sm:items-start">
         <div className="mx-auto flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
           <svg
@@ -25,13 +25,9 @@ ConfirmationModal.Content = function ConfirmationModalContent({
         </div>
 
         <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-          <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100">
-            {title}
-          </h3>
+          <h3 className="text-lg font-medium text-foreground">{title}</h3>
 
-          <div className="mt-4 text-sm text-gray-600 dark:text-gray-400">
-            {children}
-          </div>
+          <div className="mt-4 text-sm text-muted-foreground">{children}</div>
         </div>
       </div>
     </div>
@@ -41,20 +37,12 @@ ConfirmationModal.Content = function ConfirmationModalContent({
 ConfirmationModal.Footer = function ConfirmationModalFooter({
   children,
 }: PropsWithChildren<Record<string, unknown>>) {
-  return (
-    <div className="bg-gray-100 px-6 py-4 text-right dark:bg-gray-800">
-      {children}
-    </div>
-  );
+  return <div className="bg-muted px-6 py-4 text-right">{children}</div>;
 };
 
 export default function ConfirmationModal({
   children,
   ...props
 }: PropsWithChildren<ModalProps>) {
-  return (
-    <Modal centered {...props}>
-      {children}
-    </Modal>
-  );
+  return <Modal {...props}>{children}</Modal>;
 }

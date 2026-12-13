@@ -31,7 +31,7 @@ export default function FormSection({
         >
           <div
             className={classNames(
-              'px-4 py-5 bg-white dark:bg-gray-800 sm:p-6 shadow-sm',
+              'px-4 py-5 bg-card sm:p-6 shadow-sm',
               hasActions
                 ? 'sm:rounded-tl-md sm:rounded-tr-md'
                 : 'sm:rounded-md',
@@ -41,7 +41,7 @@ export default function FormSection({
           </div>
 
           {hasActions && (
-            <div className="flex items-center justify-end bg-gray-50 px-4 py-3 text-right shadow-sm sm:rounded-br-md sm:rounded-bl-md sm:px-6 dark:bg-gray-800">
+            <div className="flex items-center justify-end bg-muted px-4 py-3 text-right shadow-sm sm:rounded-br-md sm:rounded-bl-md sm:px-6">
               {renderActions?.()}
             </div>
           )}

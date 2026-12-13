@@ -1,11 +1,14 @@
+import useRoute from '@/Hooks/useRoute';
 import ActionMessage from '@/Components/ActionMessage';
 import FormSection from '@/Components/FormSection';
+import InputError from '@/Components/InputError';
+import InputLabel from '@/Components/InputLabel';
+import PrimaryButton from '@/Components/PrimaryButton';
+import TextInput from '@/Components/TextInput';
 import { JetstreamTeamPermissions, Team, User } from '@/types';
 import { useForm } from '@inertiajs/react';
-import { Button, InputLabel, TextInput } from '@mantine/core';
 import classNames from 'classnames';
 import React from 'react';
-import { update } from '@/routes/teams';
 
 interface Props {
   team: Team & { owner: User };
@@ -13,12 +16,13 @@ interface Props {
 }
 
 export default function UpdateTeamNameForm({ team, permissions }: Props) {
+  const route = useRoute();
   const form = useForm({
     name: team.name,
   });
 
   function updateTeamName() {
-    form.submit(update(team.id), {
+    form.put(route('teams.update', [team]), {
       errorBag: 'updateTeamName',
       preserveScroll: true,
     });
@@ -37,13 +41,12 @@ export default function UpdateTeamNameForm({ team, permissions }: Props) {
                   Saved.
                 </ActionMessage>
 
-                <Button
-                  type="submit"
+                <PrimaryButton
                   className={classNames({ 'opacity-25': form.processing })}
                   disabled={form.processing}
                 >
                   Save
-                </Button>
+                </PrimaryButton>
               </>
             )
           : undefined
@@ -51,7 +54,7 @@ export default function UpdateTeamNameForm({ team, permissions }: Props) {
     >
       {/* <!-- Team Owner Information --> */}
       <div className="col-span-6">
-        <InputLabel>Team Owner</InputLabel>
+        <InputLabel value="Team Owner" />
 
         <div className="mt-2 flex items-center">
           {/* @chisel-profile-photos */}
@@ -63,28 +66,28 @@ export default function UpdateTeamNameForm({ team, permissions }: Props) {
           {/* @end-chisel-profile-photos */}
 
           <div className="ml-4 leading-tight">
-            <div className="text-gray-900 dark:text-white">
+            <div className="text-foreground dark:text-white">
               {team.owner.name}
             </div>
-            <div className="text-sm text-gray-700 dark:text-gray-300">
-              {team.owner.email}
-            </div>
+            <div className="text-sm text-foreground">{team.owner.email}</div>
           </div>
         </div>
       </div>
 
       {/* <!-- Team Name --> */}
       <div className="col-span-6 sm:col-span-4">
+        <InputLabel htmlFor="name" value="Team Name" />
+
         <TextInput
           id="name"
           type="text"
-          label="Team Name"
-          error={form.errors.name}
           className="mt-1 block w-full"
           value={form.data.name}
           onChange={(e) => form.setData('name', e.currentTarget.value)}
           disabled={!permissions.canUpdateTeam}
         />
+
+        <InputError message={form.errors.name} className="mt-2" />
       </div>
     </FormSection>
   );

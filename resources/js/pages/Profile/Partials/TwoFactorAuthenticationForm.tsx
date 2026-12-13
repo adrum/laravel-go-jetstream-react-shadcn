@@ -5,8 +5,13 @@ import classNames from 'classnames';
 import React, { useState } from 'react';
 import ActionSection from '@/Components/ActionSection';
 import ConfirmsPassword from '@/Components/ConfirmsPassword';
+import DangerButton from '@/Components/DangerButton';
+import InputError from '@/Components/InputError';
+import InputLabel from '@/Components/InputLabel';
+import PrimaryButton from '@/Components/PrimaryButton';
+import SecondaryButton from '@/Components/SecondaryButton';
+import TextInput from '@/Components/TextInput';
 import useTypedPage from '@/Hooks/useTypedPage';
-import { Button, TextInput } from '@mantine/core';
 
 interface Props {
   requiresConfirmation: boolean;
@@ -110,26 +115,26 @@ export default function TwoFactorAuthenticationForm({
       {(() => {
         if (twoFactorEnabled && !confirming) {
           return (
-            <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100">
+            <h3 className="text-lg font-medium text-foreground">
               You have enabled two factor authentication.
             </h3>
           );
         }
         if (confirming) {
           return (
-            <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100">
+            <h3 className="text-lg font-medium text-foreground">
               Finish enabling two factor authentication.
             </h3>
           );
         }
         return (
-          <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100">
+          <h3 className="text-lg font-medium text-foreground">
             You have not enabled two factor authentication.
           </h3>
         );
       })()}
 
-      <div className="mt-3 max-w-xl text-sm text-gray-600 dark:text-gray-400">
+      <div className="mt-3 max-w-xl text-sm text-muted-foreground">
         <p>
           When two factor authentication is enabled, you will be prompted for a
           secure, random token during authentication. You may retrieve this
@@ -141,7 +146,7 @@ export default function TwoFactorAuthenticationForm({
         <div>
           {qrCode ? (
             <div>
-              <div className="mt-4 max-w-xl text-sm text-gray-600 dark:text-gray-400">
+              <div className="mt-4 max-w-xl text-sm text-muted-foreground">
                 {confirming ? (
                   <p className="font-semibold">
                     To finish enabling two factor authentication, scan the
@@ -164,7 +169,7 @@ export default function TwoFactorAuthenticationForm({
               />
 
               {setupKey && (
-                <div className="mt-4 max-w-xl text-sm text-gray-600 dark:text-gray-400">
+                <div className="mt-4 max-w-xl text-sm text-muted-foreground">
                   <p className="font-semibold">
                     Setup Key:{' '}
                     <span
@@ -176,12 +181,12 @@ export default function TwoFactorAuthenticationForm({
 
               {confirming && (
                 <div className="mt-4">
+                  <InputLabel htmlFor="code" value="Code" />
+
                   <TextInput
                     id="code"
                     type="text"
                     name="code"
-                    label="Code"
-                    error={confirmationForm.errors.code}
                     className="mt-1 block w-1/2"
                     inputMode="numeric"
                     autoFocus={true}
@@ -191,6 +196,11 @@ export default function TwoFactorAuthenticationForm({
                       confirmationForm.setData('code', e.currentTarget.value)
                     }
                   />
+
+                  <InputError
+                    message={confirmationForm.errors.code}
+                    className="mt-2"
+                  />
                 </div>
               )}
             </div>
@@ -198,7 +208,7 @@ export default function TwoFactorAuthenticationForm({
 
           {recoveryCodes.length > 0 && !confirming ? (
             <div>
-              <div className="mt-4 max-w-xl text-sm text-gray-600 dark:text-gray-400">
+              <div className="mt-4 max-w-xl text-sm text-muted-foreground">
                 <p className="font-semibold">
                   Store these recovery codes in a secure password manager. They
                   can be used to recover access to your account if your two
@@ -206,7 +216,7 @@ export default function TwoFactorAuthenticationForm({
                 </p>
               </div>
 
-              <div className="mt-4 grid max-w-xl gap-1 rounded-lg bg-gray-100 px-4 py-4 font-mono text-sm dark:bg-gray-900">
+              <div className="mt-4 grid max-w-xl gap-1 rounded-lg bg-muted px-4 py-4 font-mono text-sm">
                 {recoveryCodes.map((code) => (
                   <div key={code}>{code}</div>
                 ))}
@@ -221,64 +231,59 @@ export default function TwoFactorAuthenticationForm({
           <div>
             {confirming ? (
               <ConfirmsPassword onConfirm={confirmTwoFactorAuthentication}>
-                <Button
-                  type="submit"
+                <PrimaryButton
                   className={classNames('mr-3', { 'opacity-25': enabling })}
                   disabled={enabling}
                 >
                   Confirm
-                </Button>
+                </PrimaryButton>
               </ConfirmsPassword>
             ) : null}
             {recoveryCodes.length > 0 && !confirming ? (
               <ConfirmsPassword onConfirm={regenerateRecoveryCodes}>
-                <Button variant="outline" className="mr-3">
+                <SecondaryButton className="mr-3">
                   Regenerate Recovery Codes
-                </Button>
+                </SecondaryButton>
               </ConfirmsPassword>
             ) : null}
             {recoveryCodes.length === 0 && !confirming ? (
               <ConfirmsPassword onConfirm={showRecoveryCodes}>
-                <Button variant="outline" className="mr-3">
+                <SecondaryButton className="mr-3">
                   Show Recovery Codes
-                </Button>
+                </SecondaryButton>
               </ConfirmsPassword>
             ) : null}
 
             {confirming ? (
               <ConfirmsPassword onConfirm={disableTwoFactorAuthentication}>
-                <Button
-                  variant="outline"
-                  type="submit"
+                <SecondaryButton
                   className={classNames('mr-3', { 'opacity-25': disabling })}
                   disabled={disabling}
                 >
                   Cancel
-                </Button>
+                </SecondaryButton>
               </ConfirmsPassword>
             ) : (
               <ConfirmsPassword onConfirm={disableTwoFactorAuthentication}>
-                <Button
-                  type="submit"
-                  color="red"
+                <DangerButton
                   className={classNames({ 'opacity-25': disabling })}
                   disabled={disabling}
                 >
                   Disable
-                </Button>
+                </DangerButton>
               </ConfirmsPassword>
             )}
           </div>
         ) : (
           <div>
             <ConfirmsPassword onConfirm={enableTwoFactorAuthentication}>
-              <Button
+              <PrimaryButton
                 type="button"
                 className={classNames({ 'opacity-25': enabling })}
                 disabled={enabling}
               >
                 Enable
-              </Button>
+              </PrimaryButton>
             </ConfirmsPassword>
           </div>
         )}

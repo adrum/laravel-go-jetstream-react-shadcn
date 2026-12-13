@@ -1,18 +1,16 @@
 import { router } from '@inertiajs/react';
 import { usePasskeyRegister } from '@laravel/passkeys/react';
-import {
-  Badge,
-  Button,
-  Group,
-  InputError,
-  InputLabel,
-  Text,
-  TextInput,
-} from '@mantine/core';
+import classNames from 'classnames';
 import React, { useState } from 'react';
 import ActionSection from '@/Components/ActionSection';
 import ConfirmsPassword from '@/Components/ConfirmsPassword';
-import { destroy, registrationOptions, store } from '@/routes/passkey';
+import DangerButton from '@/Components/DangerButton';
+import InputError from '@/Components/InputError';
+import InputLabel from '@/Components/InputLabel';
+import PrimaryButton from '@/Components/PrimaryButton';
+import SecondaryButton from '@/Components/SecondaryButton';
+import TextInput from '@/Components/TextInput';
+import useRoute from '@/Hooks/useRoute';
 import { Passkey } from '@/types';
 
 interface Props {
@@ -50,14 +48,15 @@ function suggestPasskeyName() {
 }
 
 export default function ManagePasskeysForm({ passkeys }: Props) {
+  const route = useRoute();
   const [registering, setRegistering] = useState(false);
   const [name, setName] = useState(suggestPasskeyName);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
   const { register, isLoading, error, isSupported } = usePasskeyRegister({
     routes: {
-      options: registrationOptions.url(),
-      submit: store.url(),
+      options: route('passkey.registration-options'),
+      submit: route('passkey.store'),
     },
     onSuccess() {
       setRegistering(false);
@@ -71,6 +70,10 @@ export default function ManagePasskeysForm({ passkeys }: Props) {
     setRegistering(true);
   }
 
+  function cancelRegistering() {
+    setRegistering(false);
+  }
+
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
 
@@ -82,7 +85,7 @@ export default function ManagePasskeysForm({ passkeys }: Props) {
   function deletePasskey(passkey: Passkey) {
     setDeletingId(passkey.id);
 
-    router.delete(destroy.url(passkey.id), {
+    router.delete(route('passkey.destroy', [passkey.id]), {
       preserveScroll: true,
       onFinish: () => setDeletingId(null),
     });
@@ -97,34 +100,37 @@ export default function ManagePasskeysForm({ passkeys }: Props) {
     >
       {isSupported ? (
         <>
-          <Text size="sm" c="dimmed" className="max-w-xl">
+          <div className="max-w-xl text-sm text-muted-foreground">
             Passkeys are stored on your device and cannot be guessed, leaked, or
             reused on another site.
-          </Text>
+          </div>
 
           {passkeys.length > 0 ? (
-            <div className="mt-5 divide-y divide-gray-200 border-t border-b border-gray-200 dark:divide-gray-700 dark:border-gray-700">
+            <div className="mt-5 divide-y divide-border border-t border-b border-border">
               {passkeys.map((passkey) => (
-                <Group justify="space-between" py="md" key={passkey.id}>
+                <div
+                  className="flex items-center justify-between py-4"
+                  key={passkey.id}
+                >
                   <div>
-                    <Group gap="xs">
-                      <Text size="sm" fw={500}>
+                    <div className="flex items-center text-sm text-muted-foreground">
+                      <span className="font-medium text-foreground">
                         {passkey.name}
-                      </Text>
+                      </span>
 
                       {passkey.authenticator ? (
-                        <Badge variant="light" size="sm">
+                        <span className="ml-2 inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
                           {passkey.authenticator}
-                        </Badge>
+                        </span>
                       ) : null}
-                    </Group>
+                    </div>
 
-                    <Text size="xs" c="dimmed" mt={4}>
+                    <div className="mt-1 text-xs text-muted-foreground">
                       Added {passkey.created_at_diff}
                       {passkey.last_used_at_diff
                         ? ` / Last used ${passkey.last_used_at_diff}`
                         : ' / Never used'}
-                    </Text>
+                    </div>
                   </div>
 
                   <ConfirmsPassword
@@ -133,18 +139,21 @@ export default function ManagePasskeysForm({ passkeys }: Props) {
                     button="Remove"
                     onConfirm={() => deletePasskey(passkey)}
                   >
-                    <Button color="red" loading={deletingId === passkey.id}>
+                    <DangerButton
+                      className={classNames({
+                        'opacity-25': deletingId === passkey.id,
+                      })}
+                      disabled={deletingId === passkey.id}
+                    >
                       Remove
-                    </Button>
+                    </DangerButton>
                   </ConfirmsPassword>
-                </Group>
+                </div>
               ))}
             </div>
           ) : (
-            <div className="mt-5 rounded-lg border border-dashed border-gray-300 px-4 py-6 text-center dark:border-gray-700">
-              <Text size="sm" c="dimmed">
-                You have not added any passkeys yet.
-              </Text>
+            <div className="mt-5 rounded-lg border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
+              You have not added any passkeys yet.
             </div>
           )}
 
@@ -157,31 +166,34 @@ export default function ManagePasskeysForm({ passkeys }: Props) {
                 type="text"
                 className="mt-1 block w-3/4"
                 placeholder="e.g. MacBook Pro"
-                description="A name helps you recognize this passkey later."
                 value={name}
                 onChange={(e) => setName(e.currentTarget.value)}
                 autoFocus
               />
 
-              {error ? <InputError className="mt-2">{error}</InputError> : null}
+              <div className="mt-1 text-xs text-muted-foreground">
+                A name helps you recognize this passkey later.
+              </div>
 
-              <Group mt="lg">
-                <Button
+              <InputError className="mt-2" message={error ?? undefined} />
+
+              <div className="mt-5 flex items-center">
+                <PrimaryButton
                   type="submit"
-                  loading={isLoading}
-                  disabled={!name.trim()}
+                  className={classNames({ 'opacity-25': isLoading })}
+                  disabled={isLoading || !name.trim()}
                 >
-                  Register Passkey
-                </Button>
+                  {isLoading ? 'Registering...' : 'Register Passkey'}
+                </PrimaryButton>
 
-                <Button
+                <SecondaryButton
                   type="button"
-                  variant="outline"
-                  onClick={() => setRegistering(false)}
+                  className="ml-3"
+                  onClick={cancelRegistering}
                 >
                   Cancel
-                </Button>
-              </Group>
+                </SecondaryButton>
+              </div>
             </form>
           ) : (
             <div className="mt-5">
@@ -191,17 +203,15 @@ export default function ManagePasskeysForm({ passkeys }: Props) {
                 button="Continue"
                 onConfirm={startRegistering}
               >
-                <Button type="button" variant="outline">
-                  Add Passkey
-                </Button>
+                <SecondaryButton type="button">Add Passkey</SecondaryButton>
               </ConfirmsPassword>
             </div>
           )}
         </>
       ) : (
-        <Text size="sm" c="dimmed" className="max-w-xl">
+        <div className="max-w-xl text-sm text-muted-foreground">
           This browser does not support passkeys.
-        </Text>
+        </div>
       )}
     </ActionSection>
   );

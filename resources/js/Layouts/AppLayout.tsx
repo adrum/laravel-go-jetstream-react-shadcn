@@ -2,25 +2,16 @@ import { router } from '@inertiajs/core';
 import { Link, Head } from '@inertiajs/react';
 import classNames from 'classnames';
 import React, { PropsWithChildren, useState } from 'react';
-import { useCurrentUrl } from '@/Hooks/useCurrentUrl';
+import useRoute from '@/Hooks/useRoute';
 import useTypedPage from '@/Hooks/useTypedPage';
 import ApplicationMark from '@/Components/ApplicationMark';
 import Banner from '@/Components/Banner';
+import Dropdown from '@/Components/Dropdown';
+import DropdownLink from '@/Components/DropdownLink';
 import NavLink from '@/Components/NavLink';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
 /* @chisel-teams */
 import { Team } from '@/types';
-/* @end-chisel-teams */
-import { Button, Menu } from '@mantine/core';
-import { useAppearance } from '@/Hooks/useAppearance';
-import { dashboard, logout as logoutRoute } from '@/routes';
-/* @chisel-api */
-import { index as apiTokensIndex } from '@/routes/api-tokens';
-/* @end-chisel-api */
-import { show as profileShow } from '@/routes/profile';
-/* @chisel-teams */
-import { update as updateCurrentTeam } from '@/routes/current-team';
-import { create as createTeam, show as showTeam } from '@/routes/teams';
 /* @end-chisel-teams */
 
 interface Props {
@@ -34,8 +25,7 @@ export default function AppLayout({
   children,
 }: PropsWithChildren<Props>) {
   const page = useTypedPage();
-  const { isCurrentUrl } = useCurrentUrl();
-  useAppearance();
+  const route = useRoute();
   const [showingNavigationDropdown, setShowingNavigationDropdown] =
     useState(false);
 
@@ -43,7 +33,7 @@ export default function AppLayout({
   function switchToTeam(e: React.FormEvent, team: Team) {
     e.preventDefault();
     router.put(
-      updateCurrentTeam.url(),
+      route('current-team.update'),
       {
         team_id: team.id,
       },
@@ -52,11 +42,11 @@ export default function AppLayout({
       },
     );
   }
-
   /* @end-chisel-teams */
+
   function logout(e: React.FormEvent) {
     e.preventDefault();
-    router.post(logoutRoute.url());
+    router.post(route('logout'));
   }
 
   return (
@@ -65,15 +55,15 @@ export default function AppLayout({
 
       <Banner />
 
-      <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
-        <nav className="border-b border-gray-100 bg-white dark:border-gray-700 dark:bg-gray-800">
+      <div className="min-h-screen bg-muted">
+        <nav className="border-b border-border bg-card">
           {/* <!-- Primary Navigation Menu --> */}
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex h-16 justify-between">
               <div className="flex">
                 {/* <!-- Logo --> */}
                 <div className="flex shrink-0 items-center">
-                  <Link href={dashboard()}>
+                  <Link href={route('dashboard')}>
                     <ApplicationMark className="block h-9 w-auto" />
                   </Link>
                 </div>
@@ -81,8 +71,8 @@ export default function AppLayout({
                 {/* <!-- Navigation Links --> */}
                 <div className="hidden space-x-8 sm:-my-px sm:ml-10 sm:flex">
                   <NavLink
-                    href={dashboard()}
-                    active={isCurrentUrl(dashboard())}
+                    href={route('dashboard')}
+                    active={route().current('dashboard')}
                   >
                     Dashboard
                   </NavLink>
@@ -94,109 +84,16 @@ export default function AppLayout({
                 <div className="relative ml-3">
                   {/* <!-- Teams Dropdown --> */}
                   {page.props.jetstream.hasTeamFeatures ? (
-                    <Menu position="bottom-end" width="160" shadow="md">
-                      <Menu.Target>
-                        <Button
-                          variant="subtle"
-                          className="p-0 hover:bg-transparent"
-                          size="sm"
-                          radius="xl"
-                        >
-                          {page.props.auth.user?.current_team?.name}
-
-                          <svg
-                            className="-mr-0.5 ml-2 h-4 w-4"
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 20 20"
-                            fill="currentColor"
+                    <Dropdown
+                      align="right"
+                      width="60"
+                      renderTrigger={() => (
+                        <span className="inline-flex rounded-md">
+                          <button
+                            type="button"
+                            className="inline-flex items-center rounded-md border border-transparent bg-card px-3 py-2 text-sm leading-4 font-medium text-muted-foreground transition duration-150 ease-in-out hover:text-foreground focus:bg-accent focus:outline-hidden active:bg-accent"
                           >
-                            <path
-                              fillRule="evenodd"
-                              d="M10 3a1 1 0 01.707.293l3 3a1 1 0 01-1.414 1.414L10 5.414 7.707 7.707a1 1 0 01-1.414-1.414l3-3A1 1 0 0110 3zm-3.707 9.293a1 1 0 011.414 0L10 14.586l2.293-2.293a1 1 0 011.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                        </Button>
-                      </Menu.Target>
-                      {/* <!-- Team Management --> */}
-                      <Menu.Dropdown>
-                        <Menu.Label>Manage Team</Menu.Label>
-                        {/* <!-- Team Settings --> */}
-                        <Menu.Item
-                          component={Link}
-                          href={showTeam(
-                            page.props.auth.user!.current_team!.id,
-                          )}
-                        >
-                          Team Settings
-                        </Menu.Item>
-
-                        {page.props.jetstream.canCreateTeams ? (
-                          <Menu.Item component={Link} href={createTeam()}>
-                            Create New Team
-                          </Menu.Item>
-                        ) : null}
-
-                        <Menu.Divider />
-
-                        {/* <!-- Team Switcher --> */}
-                        <Menu.Label>Switch Teams</Menu.Label>
-
-                        {page.props.auth.user?.all_teams?.map((team) => (
-                          <form
-                            onSubmit={(e) => switchToTeam(e, team)}
-                            key={team.id}
-                          >
-                            <Menu.Item type="submit">
-                              <div className="flex items-center">
-                                {team.id ==
-                                  page.props.auth.user?.current_team_id && (
-                                  <svg
-                                    className="mr-2 h-5 w-5 text-green-400"
-                                    fill="none"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth="2"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                  >
-                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                  </svg>
-                                )}
-                                <div>{team.name}</div>
-                              </div>
-                            </Menu.Item>
-                          </form>
-                        ))}
-                      </Menu.Dropdown>
-                    </Menu>
-                  ) : null}
-                </div>
-                {/* @end-chisel-teams */}
-
-                {/* <!-- Settings Dropdown --> */}
-                <div className="relative ml-3">
-                  <Menu position="bottom-end" shadow="md" width="160">
-                    <Menu.Target>
-                      <Button
-                        variant="subtle"
-                        className="p-0 hover:bg-transparent"
-                        size="sm"
-                        radius="xl"
-                      >
-                        {/* @chisel-profile-photos */}
-                        {page.props.jetstream.managesProfilePhotos ? (
-                          <img
-                            className="h-8 w-8 rounded-full object-cover"
-                            src={page.props.auth.user?.profile_photo_url}
-                            alt={page.props.auth.user?.name}
-                          />
-                        ) : null}
-                        {/* @end-chisel-profile-photos */}
-
-                        {!page.props.jetstream.managesProfilePhotos ? (
-                          <span className="inline-flex rounded-md">
-                            {page.props.auth.user?.name}
+                            {page.props.auth.user?.current_team?.name}
 
                             <svg
                               className="-mr-0.5 ml-2 h-4 w-4"
@@ -205,82 +102,187 @@ export default function AppLayout({
                               fill="currentColor"
                             >
                               <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M19.5 8.25l-7.5 7.5-7.5-7.5"
+                                fillRule="evenodd"
+                                d="M10 3a1 1 0 01.707.293l3 3a1 1 0 01-1.414 1.414L10 5.414 7.707 7.707a1 1 0 01-1.414-1.414l3-3A1 1 0 0110 3zm-3.707 9.293a1 1 0 011.414 0L10 14.586l2.293-2.293a1 1 0 011.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
+                                clipRule="evenodd"
                               />
                             </svg>
+                          </button>
+                        </span>
+                      )}
+                    >
+                      <div className="w-60">
+                        {/* <!-- Team Management --> */}
+                        {page.props.jetstream.hasTeamFeatures ? (
+                          <>
+                            <div className="block px-4 py-2 text-xs text-muted-foreground">
+                              Manage Team
+                            </div>
+
+                            {/* <!-- Team Settings --> */}
+                            <DropdownLink
+                              href={route('teams.show', [
+                                page.props.auth.user!.current_team!,
+                              ])}
+                            >
+                              Team Settings
+                            </DropdownLink>
+
+                            {page.props.jetstream.canCreateTeams ? (
+                              <DropdownLink href={route('teams.create')}>
+                                Create New Team
+                              </DropdownLink>
+                            ) : null}
+
+                            <div className="border-t border-border" />
+
+                            {/* <!-- Team Switcher --> */}
+                            <div className="block px-4 py-2 text-xs text-muted-foreground">
+                              Switch Teams
+                            </div>
+
+                            {page.props.auth.user?.all_teams?.map((team) => (
+                              <form
+                                onSubmit={(e) => switchToTeam(e, team)}
+                                key={team.id}
+                              >
+                                <DropdownLink as="button">
+                                  <div className="flex items-center">
+                                    {team.id ==
+                                      page.props.auth.user?.current_team_id && (
+                                      <svg
+                                        className="mr-2 h-5 w-5 text-green-400"
+                                        fill="none"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth="2"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                      >
+                                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                      </svg>
+                                    )}
+                                    <div>{team.name}</div>
+                                  </div>
+                                </DropdownLink>
+                              </form>
+                            ))}
+                          </>
+                        ) : null}
+                      </div>
+                    </Dropdown>
+                  ) : null}
+                </div>
+                {/* @end-chisel-teams */}
+
+                {/* <!-- Settings Dropdown --> */}
+                <div className="relative ml-3">
+                  <Dropdown
+                    align="right"
+                    width="48"
+                    renderTrigger={() => (
+                      <>
+                        {/* @chisel-profile-photos */}
+                        {page.props.jetstream.managesProfilePhotos ? (
+                          <button className="flex rounded-full border-2 border-transparent text-sm transition focus:border-ring focus:outline-hidden">
+                            <img
+                              className="h-8 w-8 rounded-full object-cover"
+                              src={page.props.auth.user?.profile_photo_url}
+                              alt={page.props.auth.user?.name}
+                            />
+                          </button>
+                        ) : null}
+                        {/* @end-chisel-profile-photos */}
+
+                        {!page.props.jetstream.managesProfilePhotos ? (
+                          <span className="inline-flex rounded-md">
+                            <button
+                              type="button"
+                              className="inline-flex items-center rounded-md border border-transparent bg-card px-3 py-2 text-sm leading-4 font-medium text-muted-foreground transition duration-150 ease-in-out hover:text-foreground focus:bg-accent focus:outline-hidden active:bg-accent"
+                            >
+                              {page.props.auth.user?.name}
+
+                              <svg
+                                className="-mr-0.5 ml-2 h-4 w-4"
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 20 20"
+                                fill="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  d="M19.5 8.25l-7.5 7.5-7.5-7.5"
+                                />
+                              </svg>
+                            </button>
                           </span>
                         ) : null}
-                      </Button>
-                    </Menu.Target>
+                      </>
+                    )}
+                  >
+                    {/* <!-- Account Management --> */}
+                    <div className="block px-4 py-2 text-xs text-muted-foreground">
+                      Manage Account
+                    </div>
 
-                    <Menu.Dropdown>
-                      {/* <!-- Account Management --> */}
-                      <Menu.Label>Manage Account</Menu.Label>
+                    <DropdownLink href={route('profile.show')}>
+                      Profile
+                    </DropdownLink>
 
-                      <Menu.Item component={Link} href={profileShow()}>
-                        Profile
-                      </Menu.Item>
+                    {/* @chisel-api */}
+                    {page.props.jetstream.hasApiFeatures ? (
+                      <DropdownLink href={route('api-tokens.index')}>
+                        API Tokens
+                      </DropdownLink>
+                    ) : null}
+                    {/* @end-chisel-api */}
 
-                      {/* @chisel-api */}
-                      {page.props.jetstream.hasApiFeatures ? (
-                        <Menu.Item component={Link} href={apiTokensIndex()}>
-                          API Tokens
-                        </Menu.Item>
-                      ) : null}
-                      {/* @end-chisel-api */}
+                    <div className="border-t border-border"></div>
 
-                      <Menu.Divider />
-
-                      {/* <!-- Authentication --> */}
-                      <form onSubmit={logout}>
-                        <Menu.Item type="submit">Log Out</Menu.Item>
-                      </form>
-                    </Menu.Dropdown>
-                  </Menu>
+                    {/* <!-- Authentication --> */}
+                    <form onSubmit={logout}>
+                      <DropdownLink as="button">Log Out</DropdownLink>
+                    </form>
+                  </Dropdown>
                 </div>
               </div>
 
               {/* <!-- Hamburger --> */}
               <div className="-mr-2 flex items-center sm:hidden">
-                <Button
-                  variant="subtle"
-                  color="gray"
+                <button
                   onClick={() =>
                     setShowingNavigationDropdown(!showingNavigationDropdown)
                   }
+                  className="inline-flex items-center justify-center rounded-md p-2 text-muted-foreground transition duration-150 ease-in-out hover:bg-accent hover:text-muted-foreground focus:bg-accent focus:text-muted-foreground focus:outline-hidden"
                 >
-                  <div className="inline-flex items-center justify-center rounded-md transition duration-150 ease-in-out">
-                    <svg
-                      className="h-6 w-6"
-                      stroke="currentColor"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        className={classNames({
-                          hidden: showingNavigationDropdown,
-                          'inline-flex': !showingNavigationDropdown,
-                        })}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M4 6h16M4 12h16M4 18h16"
-                      />
-                      <path
-                        className={classNames({
-                          hidden: !showingNavigationDropdown,
-                          'inline-flex': showingNavigationDropdown,
-                        })}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="2"
-                        d="M6 18L18 6M6 6l12 12"
-                      />
-                    </svg>
-                  </div>
-                </Button>
+                  <svg
+                    className="h-6 w-6"
+                    stroke="currentColor"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      className={classNames({
+                        hidden: showingNavigationDropdown,
+                        'inline-flex': !showingNavigationDropdown,
+                      })}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M4 6h16M4 12h16M4 18h16"
+                    />
+                    <path
+                      className={classNames({
+                        hidden: !showingNavigationDropdown,
+                        'inline-flex': showingNavigationDropdown,
+                      })}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M6 18L18 6M6 6l12 12"
+                    />
+                  </svg>
+                </button>
               </div>
             </div>
           </div>
@@ -294,15 +296,15 @@ export default function AppLayout({
           >
             <div className="space-y-1 pt-2 pb-3">
               <ResponsiveNavLink
-                href={dashboard()}
-                active={isCurrentUrl(dashboard())}
+                href={route('dashboard')}
+                active={route().current('dashboard')}
               >
                 Dashboard
               </ResponsiveNavLink>
             </div>
 
             {/* <!-- Responsive Settings Options --> */}
-            <div className="border-t border-gray-200 pt-4 pb-1 dark:border-gray-600">
+            <div className="border-t border-border pt-4 pb-1">
               <div className="flex items-center px-4">
                 {/* @chisel-profile-photos */}
                 {page.props.jetstream.managesProfilePhotos ? (
@@ -317,10 +319,10 @@ export default function AppLayout({
                 {/* @end-chisel-profile-photos */}
 
                 <div>
-                  <div className="text-base font-medium text-gray-800 dark:text-gray-200">
+                  <div className="text-base font-medium text-foreground">
                     {page.props.auth.user?.name}
                   </div>
-                  <div className="text-sm font-medium text-gray-500">
+                  <div className="text-sm font-medium text-muted-foreground">
                     {page.props.auth.user?.email}
                   </div>
                 </div>
@@ -328,8 +330,8 @@ export default function AppLayout({
 
               <div className="mt-3 space-y-1">
                 <ResponsiveNavLink
-                  href={profileShow()}
-                  active={isCurrentUrl(profileShow())}
+                  href={route('profile.show')}
+                  active={route().current('profile.show')}
                 >
                   Profile
                 </ResponsiveNavLink>
@@ -337,8 +339,8 @@ export default function AppLayout({
                 {/* @chisel-api */}
                 {page.props.jetstream.hasApiFeatures ? (
                   <ResponsiveNavLink
-                    href={apiTokensIndex()}
-                    active={isCurrentUrl(apiTokensIndex())}
+                    href={route('api-tokens.index')}
+                    active={route().current('api-tokens.index')}
                   >
                     API Tokens
                   </ResponsiveNavLink>
@@ -354,35 +356,35 @@ export default function AppLayout({
                 {/* <!-- Team Management --> */}
                 {page.props.jetstream.hasTeamFeatures ? (
                   <>
-                    <div className="border-t border-gray-200 dark:border-gray-600"></div>
+                    <div className="border-t border-border"></div>
 
-                    <div className="block px-4 py-2 text-xs text-gray-400">
+                    <div className="block px-4 py-2 text-xs text-muted-foreground">
                       Manage Team
                     </div>
 
                     {/* <!-- Team Settings --> */}
                     <ResponsiveNavLink
-                      href={showTeam(page.props.auth.user!.current_team!.id)}
-                      active={isCurrentUrl(
-                        showTeam(page.props.auth.user!.current_team!.id),
-                      )}
+                      href={route('teams.show', [
+                        page.props.auth.user!.current_team!,
+                      ])}
+                      active={route().current('teams.show')}
                     >
                       Team Settings
                     </ResponsiveNavLink>
 
                     {page.props.jetstream.canCreateTeams ? (
                       <ResponsiveNavLink
-                        href={createTeam()}
-                        active={isCurrentUrl(createTeam())}
+                        href={route('teams.create')}
+                        active={route().current('teams.create')}
                       >
                         Create New Team
                       </ResponsiveNavLink>
                     ) : null}
 
-                    <div className="border-t border-gray-200 dark:border-gray-600"></div>
+                    <div className="border-t border-border"></div>
 
                     {/* <!-- Team Switcher --> */}
-                    <div className="block px-4 py-2 text-xs text-gray-400">
+                    <div className="block px-4 py-2 text-xs text-muted-foreground">
                       Switch Teams
                     </div>
                     {page.props.auth.user?.all_teams?.map((team) => (
@@ -421,7 +423,7 @@ export default function AppLayout({
 
         {/* <!-- Page Heading --> */}
         {renderHeader ? (
-          <header className="bg-white shadow-sm dark:bg-gray-800">
+          <header className="bg-card shadow-sm">
             <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
               {renderHeader()}
             </div>

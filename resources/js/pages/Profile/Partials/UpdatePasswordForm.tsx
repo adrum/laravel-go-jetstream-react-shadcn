@@ -1,12 +1,16 @@
 import { useForm } from '@inertiajs/react';
 import classNames from 'classnames';
 import React, { useRef } from 'react';
+import useRoute from '@/Hooks/useRoute';
 import ActionMessage from '@/Components/ActionMessage';
 import FormSection from '@/Components/FormSection';
-import { Button, TextInput } from '@mantine/core';
-import { update } from '@/routes/user-password';
+import InputError from '@/Components/InputError';
+import InputLabel from '@/Components/InputLabel';
+import PrimaryButton from '@/Components/PrimaryButton';
+import TextInput from '@/Components/TextInput';
 
 export default function UpdatePasswordForm() {
+  const route = useRoute();
   const form = useForm({
     current_password: '',
     password: '',
@@ -16,7 +20,7 @@ export default function UpdatePasswordForm() {
   const currentPasswordRef = useRef<HTMLInputElement>(null);
 
   function updatePassword() {
-    form.submit(update(), {
+    form.put(route('user-password.update'), {
       errorBag: 'updatePassword',
       preserveScroll: true,
       onSuccess: () => form.reset(),
@@ -47,58 +51,62 @@ export default function UpdatePasswordForm() {
             Saved.
           </ActionMessage>
 
-          <Button
-            type="submit"
+          <PrimaryButton
             className={classNames({ 'opacity-25': form.processing })}
             disabled={form.processing}
           >
             Save
-          </Button>
+          </PrimaryButton>
         </>
       )}
     >
       <div className="col-span-6 sm:col-span-4">
+        <InputLabel htmlFor="current_password">Current Password</InputLabel>
         <TextInput
           id="current_password"
           type="password"
           className="mt-1 block w-full"
-          label="Current Password"
           ref={currentPasswordRef}
           value={form.data.current_password}
-          error={form.errors.current_password}
           onChange={(e) =>
             form.setData('current_password', e.currentTarget.value)
           }
           autoComplete="current-password"
         />
+        <InputError message={form.errors.current_password} className="mt-2" />
       </div>
 
       <div className="col-span-6 sm:col-span-4">
+        <InputLabel htmlFor="password">New Password</InputLabel>
         <TextInput
           id="password"
           type="password"
-          label="New Password"
-          error={form.errors.password}
           className="mt-1 block w-full"
           value={form.data.password}
           onChange={(e) => form.setData('password', e.currentTarget.value)}
           autoComplete="new-password"
           ref={passwordRef}
         />
+        <InputError message={form.errors.password} className="mt-2" />
       </div>
 
       <div className="col-span-6 sm:col-span-4">
+        <InputLabel htmlFor="password_confirmation">
+          Confirm Password
+        </InputLabel>
         <TextInput
           id="password_confirmation"
           type="password"
           className="mt-1 block w-full"
-          label="Confirm Password"
-          error={form.errors.password_confirmation}
           value={form.data.password_confirmation}
           onChange={(e) =>
             form.setData('password_confirmation', e.currentTarget.value)
           }
           autoComplete="new-password"
+        />
+        <InputError
+          message={form.errors.password_confirmation}
+          className="mt-2"
         />
       </div>
     </FormSection>

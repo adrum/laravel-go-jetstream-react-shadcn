@@ -33,7 +33,7 @@ export default function Show({ team, availableRoles, permissions }: Props) {
     <AppLayout
       title="Team Settings"
       renderHeader={() => (
-        <h2 className="text-xl leading-tight font-semibold text-gray-800 dark:text-gray-200">
+        <h2 className="text-xl leading-tight font-semibold text-foreground">
           Team Settings
         </h2>
       )}

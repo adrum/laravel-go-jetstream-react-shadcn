@@ -16,7 +16,7 @@ export default function ActionSection({
       <SectionTitle title={title} description={description} />
 
       <div className="mt-5 md:col-span-2 md:mt-0">
-        <div className="bg-white px-4 py-5 shadow-sm sm:rounded-lg sm:p-6 dark:bg-gray-800">
+        <div className="bg-card px-4 py-5 shadow-sm sm:rounded-lg sm:p-6">
           {children}
         </div>
       </div>

@@ -1,12 +1,15 @@
 import { useForm } from '@inertiajs/react';
 import classNames from 'classnames';
 import React, { useRef, useState } from 'react';
+import useRoute from '@/Hooks/useRoute';
 import ActionMessage from '@/Components/ActionMessage';
 import ActionSection from '@/Components/ActionSection';
 import DialogModal from '@/Components/DialogModal';
+import InputError from '@/Components/InputError';
+import PrimaryButton from '@/Components/PrimaryButton';
+import TextInput from '@/Components/TextInput';
+import SecondaryButton from '@/Components/SecondaryButton';
 import { Session } from '@/types';
-import { Button, TextInput } from '@mantine/core';
-import { destroy } from '@/routes/other-browser-sessions';
 
 interface Props {
   sessions: Session[];
@@ -14,6 +17,7 @@ interface Props {
 
 export default function LogoutOtherBrowserSessions({ sessions }: Props) {
   const [confirmingLogout, setConfirmingLogout] = useState(false);
+  const route = useRoute();
   const passwordRef = useRef<HTMLInputElement>(null);
   const form = useForm({
     password: '',
@@ -26,7 +30,7 @@ export default function LogoutOtherBrowserSessions({ sessions }: Props) {
   }
 
   function logoutOtherBrowserSessions() {
-    form.submit(destroy(), {
+    form.delete(route('other-browser-sessions.destroy'), {
       preserveScroll: true,
       onSuccess: () => closeModal(),
       onError: () => passwordRef.current?.focus(),
@@ -47,7 +51,7 @@ export default function LogoutOtherBrowserSessions({ sessions }: Props) {
         'Manage and log out your active sessions on other browsers and devices.'
       }
     >
-      <div className="max-w-xl text-sm text-gray-600 dark:text-gray-400">
+      <div className="max-w-xl text-sm text-muted-foreground">
         If necessary, you may log out of all of your other browser sessions
         across all of your devices. Some of your recent sessions are listed
         below; however, this list may not be exhaustive. If you feel your
@@ -68,7 +72,7 @@ export default function LogoutOtherBrowserSessions({ sessions }: Props) {
                     strokeWidth="2"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
-                    className="h-8 w-8 text-gray-500"
+                    className="h-8 w-8 text-muted-foreground"
                   >
                     <path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
                   </svg>
@@ -81,7 +85,7 @@ export default function LogoutOtherBrowserSessions({ sessions }: Props) {
                     fill="none"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="h-8 w-8 text-gray-500"
+                    className="h-8 w-8 text-muted-foreground"
                   >
                     <path d="M0 0h24v24H0z" stroke="none"></path>
                     <rect x="7" y="4" width="10" height="16" rx="1"></rect>
@@ -91,12 +95,12 @@ export default function LogoutOtherBrowserSessions({ sessions }: Props) {
               </div>
 
               <div className="ml-3">
-                <div className="text-sm text-gray-600 dark:text-gray-400">
+                <div className="text-sm text-muted-foreground">
                   {session.agent.platform} - {session.agent.browser}
                 </div>
 
                 <div>
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-muted-foreground">
                     {session.ip_address},
                     {session.is_current_device ? (
                       <span className="font-semibold text-green-500">
@@ -114,7 +118,9 @@ export default function LogoutOtherBrowserSessions({ sessions }: Props) {
       ) : null}
 
       <div className="mt-5 flex items-center">
-        <Button onClick={confirmLogout}>Log Out Other Browser Sessions</Button>
+        <PrimaryButton onClick={confirmLogout}>
+          Log Out Other Browser Sessions
+        </PrimaryButton>
 
         <ActionMessage on={form.recentlySuccessful} className="ml-3">
           Done.
@@ -123,11 +129,11 @@ export default function LogoutOtherBrowserSessions({ sessions }: Props) {
 
       {/* <!-- Log Out Other Devices Confirmation Modal --> */}
       <DialogModal
-        opened={confirmingLogout}
+        isOpen={confirmingLogout}
         onClose={closeModal}
         title={'Log Out Other Browser Sessions'}
       >
-        <DialogModal.Content>
+        <DialogModal.Content title={'Log Out Other Browser Sessions'}>
           Please enter your password to confirm you would like to log out of
           your other browser sessions across all of your devices.
           <div className="mt-4">
@@ -137,24 +143,23 @@ export default function LogoutOtherBrowserSessions({ sessions }: Props) {
               placeholder="Password"
               ref={passwordRef}
               value={form.data.password}
-              error={form.errors.password}
               onChange={(e) => form.setData('password', e.currentTarget.value)}
             />
+
+            <InputError message={form.errors.password} className="mt-2" />
           </div>
         </DialogModal.Content>
 
         <DialogModal.Footer>
-          <Button variant="outline" onClick={closeModal}>
-            Cancel
-          </Button>
+          <SecondaryButton onClick={closeModal}>Cancel</SecondaryButton>
 
-          <Button
+          <PrimaryButton
             onClick={logoutOtherBrowserSessions}
             className={classNames('ml-2', { 'opacity-25': form.processing })}
             disabled={form.processing}
           >
             Log Out Other Browser Sessions
-          </Button>
+          </PrimaryButton>
         </DialogModal.Footer>
       </DialogModal>
     </ActionSection>

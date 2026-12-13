@@ -1,17 +1,22 @@
 import { useForm } from '@inertiajs/react';
 import classNames from 'classnames';
 import React, { useState } from 'react';
-import { destroy, store, update } from '@/routes/api-tokens';
+import useRoute from '@/Hooks/useRoute';
 import ActionMessage from '@/Components/ActionMessage';
 import ActionSection from '@/Components/ActionSection';
-
+import Checkbox from '@/Components/Checkbox';
+import ConfirmationModal from '@/Components/ConfirmationModal';
+import DangerButton from '@/Components/DangerButton';
 import DialogModal from '@/Components/DialogModal';
 import FormSection from '@/Components/FormSection';
+import InputError from '@/Components/InputError';
+import InputLabel from '@/Components/InputLabel';
+import PrimaryButton from '@/Components/PrimaryButton';
+import TextInput from '@/Components/TextInput';
+import SecondaryButton from '@/Components/SecondaryButton';
 import SectionBorder from '@/Components/SectionBorder';
 import { ApiToken } from '@/types';
 import useTypedPage from '@/Hooks/useTypedPage';
-import { Button, Checkbox, InputLabel, TextInput } from '@mantine/core';
-import ConfirmationModal from '@/Components/ConfirmationModal';
 
 interface Props {
   tokens: ApiToken[];
@@ -24,6 +29,7 @@ export default function APITokenManager({
   availablePermissions,
   defaultPermissions,
 }: Props) {
+  const route = useRoute();
   const createApiTokenForm = useForm({
     name: '',
     permissions: defaultPermissions,
@@ -40,7 +46,7 @@ export default function APITokenManager({
   const page = useTypedPage();
 
   function createApiToken() {
-    createApiTokenForm.submit(store(), {
+    createApiTokenForm.post(route('api-tokens.store'), {
       preserveScroll: true,
       onSuccess: () => {
         setDisplayingToken(true);
@@ -58,11 +64,14 @@ export default function APITokenManager({
     if (!managingPermissionsFor) {
       return;
     }
-    updateApiTokenForm.submit(update(managingPermissionsFor.id), {
-      preserveScroll: true,
-      preserveState: true,
-      onSuccess: () => setManagingPermissionsFor(null),
-    });
+    updateApiTokenForm.put(
+      route('api-tokens.update', [managingPermissionsFor]),
+      {
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: () => setManagingPermissionsFor(null),
+      },
+    );
   }
 
   function confirmApiTokenDeletion(token: ApiToken) {
@@ -73,11 +82,14 @@ export default function APITokenManager({
     if (!apiTokenBeingDeleted) {
       return;
     }
-    deleteApiTokenForm.submit(destroy(apiTokenBeingDeleted.id), {
-      preserveScroll: true,
-      preserveState: true,
-      onSuccess: () => setApiTokenBeingDeleted(null),
-    });
+    deleteApiTokenForm.delete(
+      route('api-tokens.destroy', [apiTokenBeingDeleted]),
+      {
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: () => setApiTokenBeingDeleted(null),
+      },
+    );
   }
 
   return (
@@ -98,31 +110,33 @@ export default function APITokenManager({
               Created.
             </ActionMessage>
 
-            <Button
-              type="submit"
+            <PrimaryButton
               className={classNames({
                 'opacity-25': createApiTokenForm.processing,
               })}
               disabled={createApiTokenForm.processing}
             >
               Create
-            </Button>
+            </PrimaryButton>
           </>
         )}
       >
         {/* <!-- Token Name --> */}
         <div className="col-span-6 sm:col-span-4">
+          <InputLabel htmlFor="name">Name</InputLabel>
           <TextInput
             id="name"
             type="text"
-            label="Name"
-            error={createApiTokenForm.errors.name}
             className="mt-1 block w-full"
             value={createApiTokenForm.data.name}
             onChange={(e) =>
               createApiTokenForm.setData('name', e.currentTarget.value)
             }
             autoFocus
+          />
+          <InputError
+            message={createApiTokenForm.errors.name}
+            className="mt-2"
           />
         </div>
 
@@ -140,27 +154,27 @@ export default function APITokenManager({
                       checked={createApiTokenForm.data.permissions.includes(
                         permission,
                       )}
-                      onChange={(e) => {
+                      onCheckedChange={() => {
                         if (
                           createApiTokenForm.data.permissions.includes(
-                            e.currentTarget.value,
+                            permission,
                           )
                         ) {
                           createApiTokenForm.setData(
                             'permissions',
                             createApiTokenForm.data.permissions.filter(
-                              (p) => p !== e.currentTarget.value,
+                              (p) => p !== permission,
                             ),
                           );
                         } else {
                           createApiTokenForm.setData('permissions', [
-                            e.currentTarget.value,
+                            permission,
                             ...createApiTokenForm.data.permissions,
                           ]);
                         }
                       }}
                     />
-                    <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">
+                    <span className="ml-2 text-sm text-muted-foreground">
                       {permission}
                     </span>
                   </label>
@@ -196,26 +210,26 @@ export default function APITokenManager({
 
                     <div className="flex items-center">
                       {token.last_used_ago && (
-                        <div className="text-sm text-gray-400">
+                        <div className="text-sm text-muted-foreground">
                           Last used {token.last_used_ago}
                         </div>
                       )}
 
                       {availablePermissions.length > 0 ? (
-                        <Button
-                          className="ml-6 cursor-pointer text-sm text-gray-400 underline"
+                        <PrimaryButton
+                          className="ml-6 cursor-pointer text-sm text-muted-foreground underline"
                           onClick={() => manageApiTokenPermissions(token)}
                         >
                           Permissions
-                        </Button>
+                        </PrimaryButton>
                       ) : null}
 
-                      <Button
+                      <PrimaryButton
                         className="ml-6 cursor-pointer text-sm text-red-500"
                         onClick={() => confirmApiTokenDeletion(token)}
                       >
                         Delete
-                      </Button>
+                      </PrimaryButton>
                     </div>
                   </div>
                 ))}
@@ -227,34 +241,34 @@ export default function APITokenManager({
 
       {/* <!-- Token Value Modal --> */}
       <DialogModal
-        opened={displayingToken}
+        isOpen={displayingToken}
         onClose={() => setDisplayingToken(false)}
         title={'API Token'}
       >
-        <DialogModal.Content>
+        <DialogModal.Content title={'API Token'}>
           <div>
             Please copy your new API token. For your security, it won't be shown
             again.
           </div>
 
-          <div className="mt-4 rounded-sm bg-gray-100 px-4 py-2 font-mono text-sm text-gray-500 dark:bg-gray-900">
+          <div className="mt-4 rounded-sm bg-muted px-4 py-2 font-mono text-sm text-muted-foreground">
             {page.props?.jetstream?.flash?.token}
           </div>
         </DialogModal.Content>
         <DialogModal.Footer>
-          <Button variant="outline" onClick={() => setDisplayingToken(false)}>
+          <SecondaryButton onClick={() => setDisplayingToken(false)}>
             Close
-          </Button>
+          </SecondaryButton>
         </DialogModal.Footer>
       </DialogModal>
 
       {/* <!-- API Token Permissions Modal --> */}
       <DialogModal
-        opened={!!managingPermissionsFor}
+        isOpen={!!managingPermissionsFor}
         onClose={() => setManagingPermissionsFor(null)}
         title={'API Token Permissions'}
       >
-        <DialogModal.Content>
+        <DialogModal.Content title={'API Token Permissions'}>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {availablePermissions.map((permission) => (
               <div key={permission}>
@@ -264,27 +278,25 @@ export default function APITokenManager({
                     checked={updateApiTokenForm.data.permissions.includes(
                       permission,
                     )}
-                    onChange={(e) => {
+                    onCheckedChange={() => {
                       if (
-                        updateApiTokenForm.data.permissions.includes(
-                          e.currentTarget.value,
-                        )
+                        updateApiTokenForm.data.permissions.includes(permission)
                       ) {
                         updateApiTokenForm.setData(
                           'permissions',
                           updateApiTokenForm.data.permissions.filter(
-                            (p) => p !== e.currentTarget.value,
+                            (p) => p !== permission,
                           ),
                         );
                       } else {
                         updateApiTokenForm.setData('permissions', [
-                          e.currentTarget.value,
+                          permission,
                           ...updateApiTokenForm.data.permissions,
                         ]);
                       }
                     }}
                   />
-                  <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">
+                  <span className="ml-2 text-sm text-muted-foreground">
                     {permission}
                   </span>
                 </label>
@@ -293,14 +305,11 @@ export default function APITokenManager({
           </div>
         </DialogModal.Content>
         <DialogModal.Footer>
-          <Button
-            variant="outline"
-            onClick={() => setManagingPermissionsFor(null)}
-          >
+          <SecondaryButton onClick={() => setManagingPermissionsFor(null)}>
             Cancel
-          </Button>
+          </SecondaryButton>
 
-          <Button
+          <PrimaryButton
             onClick={updateApiToken}
             className={classNames('ml-2', {
               'opacity-25': updateApiTokenForm.processing,
@@ -308,29 +317,24 @@ export default function APITokenManager({
             disabled={updateApiTokenForm.processing}
           >
             Save
-          </Button>
+          </PrimaryButton>
         </DialogModal.Footer>
       </DialogModal>
 
       {/* <!-- Delete Token Confirmation Modal --> */}
       <ConfirmationModal
-        opened={!!apiTokenBeingDeleted}
+        isOpen={!!apiTokenBeingDeleted}
         onClose={() => setApiTokenBeingDeleted(null)}
-        centered
       >
         <ConfirmationModal.Content title={'Delete API Token'}>
           Are you sure you would like to delete this API token?
         </ConfirmationModal.Content>
         <ConfirmationModal.Footer>
-          <Button
-            variant="outline"
-            onClick={() => setApiTokenBeingDeleted(null)}
-          >
+          <SecondaryButton onClick={() => setApiTokenBeingDeleted(null)}>
             Cancel
-          </Button>
+          </SecondaryButton>
 
-          <Button
-            color="red"
+          <DangerButton
             onClick={deleteApiToken}
             className={classNames('ml-2', {
               'opacity-25': deleteApiTokenForm.processing,
@@ -338,7 +342,7 @@ export default function APITokenManager({
             disabled={deleteApiTokenForm.processing}
           >
             Delete
-          </Button>
+          </DangerButton>
         </ConfirmationModal.Footer>
       </ConfirmationModal>
     </div>

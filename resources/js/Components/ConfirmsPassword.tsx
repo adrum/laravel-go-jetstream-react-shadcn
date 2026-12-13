@@ -1,10 +1,12 @@
 import axios from 'axios';
 import classNames from 'classnames';
 import React, { PropsWithChildren, useRef, useState } from 'react';
+import useRoute from '@/Hooks/useRoute';
 import DialogModal from '@/Components/DialogModal';
-import { confirmation } from '@/routes/password';
-import { store } from '@/routes/password/confirm';
-import { Button, TextInput } from '@mantine/core';
+import InputError from '@/Components/InputError';
+import PrimaryButton from '@/Components/PrimaryButton';
+import TextInput from '@/Components/TextInput';
+import SecondaryButton from '@/Components/SecondaryButton';
 
 interface Props {
   title?: string;
@@ -20,6 +22,7 @@ export default function ConfirmsPassword({
   onConfirm,
   children,
 }: PropsWithChildren<Props>) {
+  const route = useRoute();
   const [confirmingPassword, setConfirmingPassword] = useState(false);
   const [form, setForm] = useState({
     password: '',
@@ -29,7 +32,7 @@ export default function ConfirmsPassword({
   const passwordRef = useRef<HTMLInputElement>(null);
 
   function startConfirmingPassword() {
-    void axios.get(confirmation.url()).then((response) => {
+    void axios.get(route('password.confirmation')).then((response) => {
       if (response.data.confirmed) {
         onConfirm();
       } else {
@@ -44,7 +47,7 @@ export default function ConfirmsPassword({
     setForm({ ...form, processing: true });
 
     axios
-      .post(store.url(), {
+      .post(route('password.confirm'), {
         password: form.password,
       })
       .then(() => {
@@ -71,11 +74,11 @@ export default function ConfirmsPassword({
       <span onClick={startConfirmingPassword}>{children}</span>
 
       <DialogModal
-        opened={confirmingPassword}
-        title={title}
+        isOpen={confirmingPassword}
         onClose={closeModal}
+        title={title}
       >
-        <DialogModal.Content>
+        <DialogModal.Content title={title}>
           {content}
 
           <div className="mt-4">
@@ -84,27 +87,26 @@ export default function ConfirmsPassword({
               type="password"
               className="mt-1 block w-3/4"
               placeholder="Password"
-              error={form.error}
               value={form.password}
               onChange={(e) =>
                 setForm({ ...form, password: e.currentTarget.value })
               }
             />
+
+            <InputError message={form.error} className="mt-2" />
           </div>
         </DialogModal.Content>
 
         <DialogModal.Footer>
-          <Button variant="outline" onClick={closeModal}>
-            Cancel
-          </Button>
+          <SecondaryButton onClick={closeModal}>Cancel</SecondaryButton>
 
-          <Button
+          <PrimaryButton
             className={classNames('ml-2', { 'opacity-25': form.processing })}
             onClick={confirmPassword}
             disabled={form.processing}
           >
             {button}
-          </Button>
+          </PrimaryButton>
         </DialogModal.Footer>
       </DialogModal>
     </span>

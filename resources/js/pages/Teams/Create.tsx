@@ -7,7 +7,7 @@ export default function Create() {
     <AppLayout
       title="Create Team"
       renderHeader={() => (
-        <h2 className="text-xl leading-tight font-semibold text-gray-800 dark:text-gray-200">
+        <h2 className="text-xl leading-tight font-semibold text-foreground">
           Create Team
         </h2>
       )}

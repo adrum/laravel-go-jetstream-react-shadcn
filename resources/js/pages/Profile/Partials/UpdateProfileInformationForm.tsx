@@ -1,25 +1,24 @@
 /* @chisel-profile-photos */
 import { router } from '@inertiajs/core';
 /* @end-chisel-profile-photos */
-import { Link, useForm } from '@inertiajs/react';
+/* @chisel-email-verification */
+import { Link } from '@inertiajs/react';
+/* @end-chisel-email-verification */
+import { useForm } from '@inertiajs/react';
 import classNames from 'classnames';
 import React, { useRef, useState } from 'react';
+import useRoute from '@/Hooks/useRoute';
 import ActionMessage from '@/Components/ActionMessage';
 import FormSection from '@/Components/FormSection';
+import InputError from '@/Components/InputError';
+import InputLabel from '@/Components/InputLabel';
+import PrimaryButton from '@/Components/PrimaryButton';
+import TextInput from '@/Components/TextInput';
+/* @chisel-profile-photos */
+import SecondaryButton from '@/Components/SecondaryButton';
+/* @end-chisel-profile-photos */
 import { User } from '@/types';
 import useTypedPage from '@/Hooks/useTypedPage';
-import {
-  Button,
-  /* @chisel-profile-photos */
-  InputError,
-  InputLabel,
-  /* @end-chisel-profile-photos */
-  TextInput,
-} from '@mantine/core';
-import { update } from '@/routes/user-profile-information';
-/* @chisel-email-verification */
-import { send } from '@/routes/verification';
-/* @end-chisel-email-verification */
 
 interface Props {
   user: User;
@@ -34,6 +33,7 @@ export default function UpdateProfileInformationForm({ user }: Props) {
     photo: null as File | null,
     /* @end-chisel-profile-photos */
   });
+  const route = useRoute();
   /* @chisel-profile-photos */
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const photoRef = useRef<HTMLInputElement>(null);
@@ -44,7 +44,7 @@ export default function UpdateProfileInformationForm({ user }: Props) {
   /* @end-chisel-email-verification */
 
   function updateProfileInformation() {
-    form.submit(update(), {
+    form.post(route('user-profile-information.update'), {
       errorBag: 'updateProfileInformation',
       preserveScroll: true,
       /* @chisel-profile-photos */
@@ -77,7 +77,7 @@ export default function UpdateProfileInformationForm({ user }: Props) {
   }
 
   function deletePhoto() {
-    router.delete('/user/profile-photo', {
+    router.delete(route('current-user-photo.destroy'), {
       preserveScroll: true,
       onSuccess: () => {
         setPhotoPreview(null);
@@ -105,13 +105,12 @@ export default function UpdateProfileInformationForm({ user }: Props) {
             Saved.
           </ActionMessage>
 
-          <Button
-            type="submit"
+          <PrimaryButton
             className={classNames({ 'opacity-25': form.processing })}
             disabled={form.processing}
           >
             Save
-          </Button>
+          </PrimaryButton>
         </>
       )}
     >
@@ -127,7 +126,7 @@ export default function UpdateProfileInformationForm({ user }: Props) {
             onChange={updatePhotoPreview}
           />
 
-          <InputLabel htmlFor="photo">Photo</InputLabel>
+          <InputLabel htmlFor="photo" value="Photo" />
 
           {photoPreview ? (
             // <!-- New Profile Photo Preview -->
@@ -153,55 +152,54 @@ export default function UpdateProfileInformationForm({ user }: Props) {
             </div>
           )}
 
-          <Button
+          <SecondaryButton
             className="mt-2 mr-2"
-            variant="outline"
+            type="button"
             onClick={selectNewPhoto}
           >
             Select A New Photo
-          </Button>
+          </SecondaryButton>
 
           {user.profile_photo_path ? (
-            <Button
+            <SecondaryButton
               type="button"
-              variant="outline"
               className="mt-2"
               onClick={deletePhoto}
             >
               Remove Photo
-            </Button>
+            </SecondaryButton>
           ) : null}
 
-          <InputError className="mt-2">{form.errors.photo}</InputError>
+          <InputError message={form.errors.photo} className="mt-2" />
         </div>
       ) : null}
       {/* @end-chisel-profile-photos */}
 
       {/* <!-- Name --> */}
       <div className="col-span-6 sm:col-span-4">
+        <InputLabel htmlFor="name" value="Name" />
         <TextInput
           id="name"
           type="text"
           className="mt-1 block w-full"
-          label="Name"
-          error={form.errors.name}
           value={form.data.name}
           onChange={(e) => form.setData('name', e.currentTarget.value)}
           autoComplete="name"
         />
+        <InputError message={form.errors.name} className="mt-2" />
       </div>
 
       {/* <!-- Email --> */}
       <div className="col-span-6 sm:col-span-4">
+        <InputLabel htmlFor="email" value="Email" />
         <TextInput
           id="email"
           type="email"
-          label="Email"
-          error={form.errors.email}
           className="mt-1 block w-full"
           value={form.data.email}
           onChange={(e) => form.setData('email', e.currentTarget.value)}
         />
+        <InputError message={form.errors.email} className="mt-2" />
 
         {/* @chisel-email-verification */}
         {page.props.jetstream.hasEmailVerification &&
@@ -210,10 +208,10 @@ export default function UpdateProfileInformationForm({ user }: Props) {
             <p className="mt-2 text-sm dark:text-white">
               Your email address is unverified.
               <Link
-                href={send()}
+                href={route('verification.send')}
                 method="post"
                 as="button"
-                className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-hidden dark:text-gray-400 dark:hover:text-gray-100 dark:focus:ring-offset-gray-800"
+                className="rounded-md text-sm text-muted-foreground underline hover:text-foreground focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-background focus:outline-hidden"
                 onClick={(e) => {
                   e.preventDefault();
                   setVerificationLinkSent(true);

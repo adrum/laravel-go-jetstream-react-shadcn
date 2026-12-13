@@ -1,30 +1,29 @@
 import { Link, useForm, Head } from '@inertiajs/react';
 import classNames from 'classnames';
 import React from 'react';
+import useRoute from '@/Hooks/useRoute';
 import AuthenticationCard from '@/Components/AuthenticationCard';
-import { Button } from '@mantine/core';
-import { logout } from '@/routes';
-import { show } from '@/routes/profile';
-import { send } from '@/routes/verification';
+import PrimaryButton from '@/Components/PrimaryButton';
 
 interface Props {
   status: string;
 }
 
 export default function VerifyEmail({ status }: Props) {
+  const route = useRoute();
   const form = useForm({});
   const verificationLinkSent = status === 'verification-link-sent';
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    form.submit(send());
+    form.post(route('verification.send'));
   }
 
   return (
     <AuthenticationCard>
       <Head title="Email Verification" />
 
-      <div className="mb-4 text-sm text-gray-600 dark:text-gray-400">
+      <div className="mb-4 text-sm text-muted-foreground">
         Before continuing, could you verify your email address by clicking on
         the link we just emailed to you? If you didn't receive the email, we
         will gladly send you another.
@@ -39,28 +38,27 @@ export default function VerifyEmail({ status }: Props) {
 
       <form onSubmit={onSubmit}>
         <div className="mt-4 flex items-center justify-between">
-          <Button
-            type="submit"
+          <PrimaryButton
             className={classNames({ 'opacity-25': form.processing })}
             disabled={form.processing}
           >
             Resend Verification Email
-          </Button>
+          </PrimaryButton>
 
           <div>
             <Link
-              href={show()}
-              className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-hidden dark:text-gray-400 dark:hover:text-gray-100 dark:focus:ring-offset-gray-800"
+              href={route('profile.show')}
+              className="rounded-md text-sm text-muted-foreground underline hover:text-foreground focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-background focus:outline-hidden"
             >
               Edit Profile
             </Link>
           </div>
 
           <Link
-            href={logout()}
+            href={route('logout')}
             method="post"
             as="button"
-            className="ml-2 rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-hidden dark:text-gray-400 dark:hover:text-gray-100 dark:focus:ring-offset-gray-800"
+            className="ml-2 rounded-md text-sm text-muted-foreground underline hover:text-foreground focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-background focus:outline-hidden"
           >
             Log Out
           </Link>

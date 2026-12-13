@@ -1,20 +1,24 @@
 import { useForm } from '@inertiajs/react';
 import React from 'react';
+import useRoute from '@/Hooks/useRoute';
 import useTypedPage from '@/Hooks/useTypedPage';
 import ActionMessage from '@/Components/ActionMessage';
 import FormSection from '@/Components/FormSection';
+import InputError from '@/Components/InputError';
+import InputLabel from '@/Components/InputLabel';
+import PrimaryButton from '@/Components/PrimaryButton';
+import TextInput from '@/Components/TextInput';
 import classNames from 'classnames';
-import { Button, InputLabel, TextInput } from '@mantine/core';
-import { store } from '@/routes/teams';
 
 export default function CreateTeamForm() {
+  const route = useRoute();
   const page = useTypedPage();
   const form = useForm({
     name: '',
   });
 
   function createTeam() {
-    form.submit(store(), {
+    form.post(route('teams.store'), {
       errorBag: 'createTeam',
       preserveScroll: true,
     });
@@ -31,18 +35,17 @@ export default function CreateTeamForm() {
             Saved.
           </ActionMessage>
 
-          <Button
-            type="submit"
+          <PrimaryButton
             className={classNames({ 'opacity-25': form.processing })}
             disabled={form.processing}
           >
             Save
-          </Button>
+          </PrimaryButton>
         </>
       )}
     >
       <div className="col-span-6">
-        <InputLabel>Team Owner</InputLabel>
+        <InputLabel value="Team Owner" />
 
         <div className="mt-2 flex items-center">
           {/* @chisel-profile-photos */}
@@ -54,10 +57,10 @@ export default function CreateTeamForm() {
           {/* @end-chisel-profile-photos */}
 
           <div className="ml-4 leading-tight">
-            <div className="text-gray-900 dark:text-white">
+            <div className="text-foreground dark:text-white">
               {page.props.auth.user?.name}
             </div>
-            <div className="text-sm text-gray-700 dark:text-gray-300">
+            <div className="text-sm text-foreground">
               {page.props.auth.user?.email}
             </div>
           </div>
@@ -65,16 +68,16 @@ export default function CreateTeamForm() {
       </div>
 
       <div className="col-span-6 sm:col-span-4">
+        <InputLabel htmlFor="name" value="Team Name" />
         <TextInput
           id="name"
           type="text"
           className="mt-1 block w-full"
-          label="Team Name"
           value={form.data.name}
-          error={form.errors.name}
           onChange={(e) => form.setData('name', e.currentTarget.value)}
           autoFocus
         />
+        <InputError message={form.errors.name} className="mt-2" />
       </div>
     </FormSection>
   );

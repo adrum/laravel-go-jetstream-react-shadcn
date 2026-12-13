@@ -48,7 +48,7 @@ export default function Show({
     <AppLayout
       title={'Profile'}
       renderHeader={() => (
-        <h2 className="text-xl leading-tight font-semibold text-gray-800 dark:text-gray-200">
+        <h2 className="text-xl leading-tight font-semibold text-foreground">
           Profile
         </h2>
       )}
